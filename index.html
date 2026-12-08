@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مفتاح الأمان والسلام</title>
+<meta name="description" content="لعبة تعليمية في الأمن والسلامة للصفوف 1–3: رحلة غوّاصي دانات">
+<style>
+:root{
+  --navy:#0B3A5B; --blue:#0E5A8A; --teal:#2A9D9F; --sand:#F3DFAE; --gold:#C9962B;
+  --cream:#FFF8EC; --ink:#12324A; --green:#2F7D4B; --red:#C8402F; --yellow:#E3B505;
+  --purple:#7B4FA0; --water:#2E86C1; --accent:#F2A7BC;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:"Segoe UI",Tahoma,"Noto Sans Arabic","Geeza Pro",Arial,sans-serif;
+  color:var(--ink); min-height:100vh;
+  background:linear-gradient(180deg,#d6f0f5 0%,#8fd0e0 40%,#2b7fa8 100%) fixed;
+  -webkit-tap-highlight-color:transparent;
+}
+header{
+  position:sticky; top:0; z-index:5; background:var(--navy); color:#fff;
+  display:flex; align-items:center; gap:12px; padding:10px 16px; flex-wrap:wrap;
+  box-shadow:0 3px 10px rgba(0,0,0,.2);
+}
+header .ttl{font-weight:800; font-size:clamp(18px,2.6vw,26px); flex:1; min-width:180px}
+header .ttl small{display:block; font-weight:500; font-size:.6em; opacity:.85}
+.keys{display:flex; gap:8px}
+.kslot{
+  width:48px; height:48px; border-radius:12px; border:2px dashed rgba(255,255,255,.5);
+  display:grid; place-items:center; font-size:26px; color:rgba(255,255,255,.35);
+}
+.kslot.on{background:var(--sand); color:var(--navy); border:2px solid var(--gold); animation:pop .6s}
+.iconbtn{background:transparent; border:2px solid rgba(255,255,255,.5); color:#fff; border-radius:12px;
+  width:48px; height:48px; font-size:22px; cursor:pointer}
+main{max-width:960px; margin:0 auto; padding:16px}
+.card{background:var(--cream); border-radius:22px; padding:clamp(16px,3vw,32px);
+  box-shadow:0 8px 24px rgba(11,58,91,.25); border:3px solid #fff}
+.center{text-align:center}
+h1{color:var(--navy); font-size:clamp(28px,5vw,46px); margin:.2em 0}
+h2{color:var(--blue); font-size:clamp(22px,3.4vw,30px); margin:.4em 0}
+p{font-size:clamp(19px,2.5vw,24px); line-height:1.7; margin:.5em 0}
+.sub{color:var(--teal); font-weight:700}
+.step{display:inline-block; background:var(--teal); color:#fff; border-radius:999px; padding:4px 16px; font-size:18px; font-weight:700}
+.hero{font-size:clamp(70px,12vw,110px); line-height:1.1}
+.btn{
+  font:inherit; font-size:clamp(20px,2.6vw,26px); font-weight:800; cursor:pointer;
+  background:var(--navy); color:#fff; border:none; border-radius:16px; padding:14px 28px;
+  min-height:60px; box-shadow:0 5px 0 #06243a; margin:8px; touch-action:manipulation;
+}
+.btn:active{transform:translateY(3px); box-shadow:0 2px 0 #06243a}
+.btn.gold{background:var(--gold); box-shadow:0 5px 0 #8a6516}
+.btn.light{background:#fff; color:var(--navy); border:3px solid var(--navy); box-shadow:0 5px 0 #9fb4c4}
+.btn:disabled{opacity:.45; cursor:default}
+.teams{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:10px}
+.team{font:inherit; font-size:22px; font-weight:800; cursor:pointer; background:#fff; color:var(--navy);
+  border:3px solid var(--navy); border-radius:18px; padding:14px; display:flex; align-items:center; gap:10px; justify-content:center}
+.pearl{width:38px; height:38px; border-radius:50%; flex:none;
+  background:radial-gradient(circle at 35% 30%,#fff 0 18%,var(--c,#eee) 55%,rgba(0,0,0,.25) 100%);
+  box-shadow:0 2px 5px rgba(0,0,0,.25)}
+/* stage 1 */
+.letter{background:#fdf3d8; border:3px solid var(--gold); border-radius:16px; padding:12px; margin:12px 0;
+  background-image:repeating-linear-gradient(0deg,transparent 0 34px,rgba(201,150,43,.15) 34px 36px)}
+.letter-h{font-weight:800; color:var(--navy); font-size:22px; margin-bottom:8px}
+.syms{display:flex; gap:12px; justify-content:center; flex-wrap:wrap}
+.sym{width:92px; height:92px; border-radius:18px; background:#fff; border:4px solid #9fb4c4; display:grid; place-items:center;
+  font-size:54px; cursor:grab; touch-action:none; user-select:none; position:relative}
+.sym.sel{border-color:var(--teal); box-shadow:0 0 0 5px rgba(42,157,159,.35)}
+.sym.done{cursor:default; border-color:var(--c)}
+.sym.done::after{content:""; position:absolute; bottom:-10px; width:26px; height:26px; border-radius:50%; background:var(--c); border:3px solid #fff}
+.ghost{position:fixed; z-index:50; pointer-events:none; transform:translate(-50%,-50%) scale(1.1); opacity:.9}
+.means{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin-top:14px}
+.mean{background:#fff; border:3px dashed var(--blue); border-radius:16px; padding:14px; font-size:21px; font-weight:700;
+  min-height:74px; display:flex; align-items:center; gap:10px; cursor:pointer}
+.mean.hover{background:#e3f4f4; border-style:solid}
+.mean.done{border:3px solid var(--c); background:color-mix(in srgb, var(--c) 12%, white); cursor:default}
+.dot{width:28px; height:28px; border-radius:50%; flex:none; background:var(--c); border:3px solid #fff; box-shadow:0 0 0 2px var(--c)}
+.string{display:flex; gap:6px; justify-content:center; align-items:center; margin:16px auto; padding:10px 20px;
+  min-height:80px; border-radius:999px; position:relative; max-width:420px}
+.string::before{content:""; position:absolute; inset:50% 6px auto; height:5px; background:#8a6a3a; border-radius:4px; z-index:0}
+.slot{width:58px; height:58px; border-radius:50%; border:3px dashed #8a6a3a; background:rgba(255,255,255,.7); z-index:1}
+.bead{width:58px; height:58px; border-radius:50%; z-index:1; border:3px solid #fff;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.8) 0 15%,var(--c) 45%); box-shadow:0 3px 6px rgba(0,0,0,.25)}
+.beads{display:flex; gap:14px; justify-content:center; flex-wrap:wrap}
+.beadbtn{cursor:pointer; width:74px; height:74px; border:none; padding:0}
+/* stage 2 */
+.sheet{position:relative; height:clamp(220px,34vw,300px); border-radius:18px; overflow:hidden; display:grid; place-items:center;
+  background:radial-gradient(circle at 50% 40%,#fffdf2 0,#f3e7c3 65%,#d9c48d 100%); border:10px solid #8a5a2b}
+.obj{font-size:clamp(110px,18vw,170px); filter:brightness(0) blur(18px); opacity:.15; animation:shadowIn 3s ease-out forwards}
+.obj.revealed{animation:none; filter:none; opacity:1; transition:filter .6s, opacity .6s}
+.choices{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px}
+.choice{font:inherit; font-size:clamp(18px,2.6vw,24px); font-weight:800; border:none; border-radius:16px; padding:14px 6px;
+  min-height:86px; cursor:pointer; color:#fff}
+.choice .e{display:block; font-size:34px}
+.c-g{background:var(--green)} .c-r{background:var(--red)} .c-y{background:#d9a404; color:#2b2100}
+.nums{display:flex; gap:10px; justify-content:center; margin:12px 0; min-height:64px}
+.num{width:60px; height:64px; border-radius:12px; background:#fff; border:3px solid var(--gold); display:grid; place-items:center;
+  font-size:32px; font-weight:800; color:var(--navy); animation:pop .5s}
+.envs{display:grid; grid-template-columns:repeat(4,1fr); gap:10px}
+.env{font:inherit; cursor:pointer; background:#fff; border:3px solid var(--navy); border-radius:14px; padding:12px 4px; font-size:30px; font-weight:800; color:var(--navy)}
+.env .e{display:block; font-size:44px}
+.fb{border-radius:16px; padding:12px 16px; margin-top:12px; font-size:clamp(19px,2.4vw,23px); font-weight:700; line-height:1.6}
+.fb.ok{background:#e7f4ea; border:3px solid var(--green)}
+.fb.no{background:#fdf0e6; border:3px solid #e08a3c}
+/* stage 3 */
+.legend{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0}
+.leg{background:#fff; border-radius:14px; border:3px solid var(--teal); padding:8px; text-align:center; font-weight:700; font-size:clamp(16px,2.2vw,20px)}
+.leg b{display:block; font-size:26px; color:var(--navy); letter-spacing:4px}
+.sit{background:#fff; border-radius:16px; border-inline-start:10px solid var(--blue); padding:14px 16px; display:flex; gap:14px; align-items:center}
+.sit .e{font-size:58px}
+.ropebox{display:flex; align-items:center; gap:12px; justify-content:center; margin:16px 0; flex-wrap:wrap}
+.rope{height:22px; width:min(380px,70vw); border-radius:12px; transition:transform .12s;
+  background:repeating-linear-gradient(60deg,#e8d3a3 0 10px,#c9a96a 10px 18px); box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.rope.tug{transform:translateX(-14px)}
+.pulls{font-size:34px; letter-spacing:6px; color:var(--navy); min-width:120px; text-align:center}
+.knots{display:flex; gap:8px; justify-content:center; font-size:30px; margin:6px 0}
+/* boxes & chest */
+.chest{position:relative; width:min(320px,80vw); height:180px; margin:48px auto 10px}
+.chest .base{position:absolute; bottom:0; inset-inline:0; height:110px; background:linear-gradient(#9a6334,#6e4420);
+  border:6px solid var(--gold); border-radius:0 0 16px 16px; display:flex; justify-content:center; align-items:center; gap:10px}
+.chest .lid{position:absolute; bottom:104px; inset-inline:0; height:70px; background:linear-gradient(#b0753f,#8a5a2b);
+  border:6px solid var(--gold); border-radius:40px 40px 6px 6px; transform-origin:50% 100%; transition:transform 1s cubic-bezier(.3,1.6,.5,1)}
+.chest.open .lid{transform:translate(-12px,-34px) rotate(-12deg)}
+.hole{width:46px; height:46px; border-radius:10px; background:#3b240f; color:#3b240f; display:grid; place-items:center; font-size:30px}
+.hole.filled{color:var(--c,#ffd34d); background:#2a190a; animation:pop .5s}
+.glow{position:absolute; inset:-20px; border-radius:50%; background:radial-gradient(circle,rgba(255,240,180,.9),transparent 60%); opacity:0; transition:opacity 1s}
+.chest.open .glow{opacity:1}
+.bigkey{font-size:80px; color:var(--gold); animation:pop .8s; text-shadow:0 4px 0 #8a6516}
+.pearls{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin:14px 0}
+.pbtn{width:96px; height:96px; border-radius:50%; border:none; cursor:pointer; font:inherit; font-size:28px; font-weight:800; color:var(--navy);
+  background:radial-gradient(circle at 35% 30%,#fff 0 20%,#f1ecf6 50%,#c9c2d6 100%); box-shadow:0 5px 12px rgba(0,0,0,.25); animation:rise .7s both}
+.pbtn.read{outline:5px solid var(--gold)}
+.rule{background:#fff; border:3px solid var(--gold); border-radius:18px; padding:14px 18px; margin-top:10px; animation:pop .4s}
+.rule h3{margin:0; color:var(--navy); font-size:clamp(24px,3.4vw,32px)}
+input.name{font:inherit; font-size:26px; padding:12px 16px; border-radius:14px; border:3px solid var(--navy); width:min(420px,90%); text-align:center}
+.cert{background:#fff; border:8px double var(--gold); border-radius:22px; padding:22px; text-align:center}
+.cert ol{text-align:start; font-size:clamp(19px,2.5vw,23px); line-height:1.8; display:inline-block; margin:6px auto}
+.phones{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:8px}
+.phone{background:var(--navy); color:#fff; border-radius:14px; padding:8px 16px; font-size:20px; font-weight:700}
+.phone b{font-size:30px; color:var(--sand)}
+#toast{position:fixed; bottom:24px; left:50%; transform:translate(-50%,140%); background:#fff; color:var(--navy);
+  border:3px solid var(--teal); border-radius:16px; padding:12px 22px; font-size:22px; font-weight:800; z-index:60;
+  transition:transform .35s; box-shadow:0 8px 20px rgba(0,0,0,.25); max-width:92vw; text-align:center}
+#toast.show{transform:translate(-50%,0)}
+.shake{animation:shake .45s}
+footer{text-align:center; color:#fff; font-size:15px; padding:16px; opacity:.9}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes rise{from{transform:translateY(60px) scale(.4); opacity:0}to{transform:none; opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes shadowIn{to{filter:brightness(0) blur(0); opacity:.92}}
+@media (max-width:560px){
+  .choices{grid-template-columns:1fr}
+  .envs{grid-template-columns:repeat(2,1fr)}
+  .legend{grid-template-columns:1fr}
+  .sym{width:76px; height:76px; font-size:44px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important; transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="ttl">🦪 مفتاح الأمان والسلام<small>رحلة غوّاصي دانات</small></div>
+  <div class="keys" aria-label="المفاتيح">
+    <div class="kslot" id="k-circle" title="مفتاح الدائرة">●</div>
+    <div class="kslot" id="k-tri" title="مفتاح المثلث">▲</div>
+    <div class="kslot" id="k-star" title="مفتاح النجمة">★</div>
+  </div>
+  <button class="iconbtn" id="snd" aria-label="الصوت">🔊</button>
+</header>
+<main id="app"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<footer>للصفوف 1–3 • تعمل دون إنترنت بعد التحميل • لا تجمع أي بيانات • TCHL418</footer>
+
+<script>
+(function(){
+"use strict";
+var app = document.getElementById('app');
+var state = {team:null, keys:{circle:false, tri:false, star:false}, sound:true};
+
+var TEAMS = [
+  {n:'اللؤلؤة الوردية', c:'#F2A7BC'},
+  {n:'اللؤلؤة الذهبية', c:'#E9C46A'},
+  {n:'اللؤلؤة الفضية', c:'#B8C4CE'},
+  {n:'اللؤلؤة البيضاء', c:'#FFFFFF'}
+];
+var HAZ = [
+  {id:'fire', e:'🔥', c:'#C8402F', cn:'أحمر', m:'خطر حريق: أبتعد وأُخبر'},
+  {id:'elec', e:'⚡', c:'#E3B505', cn:'أصفر', m:'خطر كهرباء: لا ألمس'},
+  {id:'chem', e:'🧪', c:'#7B4FA0', cn:'بنفسجي', m:'مادة خطرة: لا ألمس ولا أتذوّق'},
+  {id:'slip', e:'💦', c:'#2E86C1', cn:'أزرق', m:'أرض زلقة: أمشي ببطء'}
+];
+var ITEMS = [
+  {e:'⚽', n:'كرة', a:'g', x:'الكرة لعبة آمنة، ألمسها وألعب بها.'},
+  {e:'📕', n:'كتاب', a:'g', x:'الكتاب آمن، ألمسه وأقرأ فيه.'},
+  {e:'🔌', n:'شاحن في المقبس', a:'r', x:'الكهرباء خطر! لا ألمس المقبس ولا الشاحن.'},
+  {e:'🫖', n:'غلاية', a:'r', x:'الغلاية قد تكون ساخنة وتحرق، فلا ألمسها.'},
+  {e:'💊', n:'دواء', a:'y', x:'الدواء لا آخذه إلا من كبير أثق به.'},
+  {e:'✂️', n:'مقص', a:'y', x:'المقص حادّ، أستخدمه بإذن الكبير وبحذر.'}
+];
+var ANS = {g:'🟢 ألمس', r:'🔴 لا ألمس', y:'🟡 أسأل كبيراً'};
+var SIT = [
+  {e:'🚶', t:'غريب يقول لك: «تعال معي، أمك أرسلتني».', a:2, x:'لا أذهب معه. أقول «لا»، وأبتعد، وأُخبر شخصاً آمناً.'},
+  {e:'🛒', t:'تاه منك أخوك الصغير في السوق.', a:3, x:'أطلب المساعدة فوراً من موظف أو شرطي، أو أتصل بـ 999.'},
+  {e:'🔌', t:'صديقك يلعب بالقرب من مقبس الكهرباء.', a:3, x:'أبتعد عن المقبس، وأنادي كبيراً ليساعد فوراً.'},
+  {e:'😊', t:'أنت في طابور الصباح، وكل شيء على ما يرام.', a:1, x:'أطمئن زميلي: أنا بخير.'},
+  {e:'🏫', t:'ولد أكبر منك يضايقك ويأخذ أغراضك في الساحة.', a:2, x:'أبتعد عنه، وأُخبر المعلم أو المرشد. وخط نجدة الطفل 998.'},
+  {e:'💨', t:'شممت رائحة دخان في البيت.', a:3, x:'أخرج بسرعة، وأُخبر أهلي، ونتصل بـ 999.'},
+  {e:'🌳', t:'تلعب في الحديقة ووالدك قريب منك.', a:1, x:'أنا بخير، وأبقى قريباً من الكبار.'}
+];
+var SIG = {1:'أنا بخير', 2:'اسحبني، أريد الابتعاد', 3:'خطر، ساعدوني!'};
+var RULES = [
+  {t:'قف وانتبه', x:'مثل غرفة الظلال: الشيء الذي لا أعرفه لا ألمسه، وأسأل.'},
+  {t:'ابتعد عن الخطر', x:'مثل رموز التحذير: النار والكهرباء والمواد الخطرة والأرض الزلقة.'},
+  {t:'لا أذهب وحدي', x:'لا أذهب مع غريب، وأبقى قريباً من الكبار الذين أثق بهم.'},
+  {t:'أخبر شخصاً آمناً', x:'مثل شدّتين في حبل السيّب: أبتعد ثم أُخبر.'},
+  {t:'اطلب النجدة: 999 و998', x:'مثل ثلاث شدّات: خطر، ساعدوني! 999 للطوارئ، و998 لخط نجدة الطفل.'}
+];
+
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t;} return a;}
+function render(html){app.innerHTML=html; window.scrollTo(0,0);}
+function qs(s){return app.querySelector(s);}
+function qsa(s){return Array.prototype.slice.call(app.querySelectorAll(s));}
+var toastTimer;
+function toast(msg){var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove('show');},2400);}
+function shake(el){el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');}
+
+/* sound (no files) */
+var actx=null;
+function tone(f,d,type,delay){
+  if(!state.sound) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    var o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+(delay||0);
+    o.type=type||'sine'; o.frequency.value=f;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.22,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+(d||.15));
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+(d||.15)+0.05);
+  }catch(e){}
+}
+var sfx = {
+  ok:function(){tone(660,.12); tone(880,.2,'sine',.12);},
+  no:function(){tone(240,.25,'triangle');},
+  key:function(){[523,659,784,1047].forEach(function(f,i){tone(f,.2,'sine',i*.1);});},
+  tug:function(){tone(170,.08,'square');}
+};
+document.getElementById('snd').onclick=function(){state.sound=!state.sound; this.textContent=state.sound?'🔊':'🔇';};
+
+function updateKeys(){
+  ['circle','tri','star'].forEach(function(k){document.getElementById('k-'+k).classList.toggle('on',state.keys[k]);});
+}
+
+/* ---------- intro ---------- */
+function intro(){
+  state.keys={circle:false,tri:false,star:false}; updateKeys();
+  render(
+    '<section class="card center">'+
+    '<div class="hero">🚢🦪</div>'+
+    '<h1>مفتاح الأمان والسلام</h1><p class="sub">رحلة غوّاصي دانات</p>'+
+    '<p>أخفى النوخذة <b>«اللؤلؤة الأمينة»</b> في صندوق مقفل. لن يصل إليها إلا <b>الغوّاص الأمين</b> الذي يعبر ثلاثة أركان، وكل ركن يعطيه <b>مفتاح</b> الركن الذي يليه.</p>'+
+    '<h2>اختر فرقتك</h2><div class="teams">'+
+    TEAMS.map(function(t,i){return '<button class="team" data-i="'+i+'"><span class="pearl" style="--c:'+t.c+'"></span>'+t.n+'</button>';}).join('')+
+    '</div></section>');
+  qsa('.team').forEach(function(b){b.onclick=function(){state.team=TEAMS[+b.dataset.i]; sfx.ok(); rules();};});
+}
+
+function rules(){
+  render(
+    '<section class="card"><h2 class="center">قواعد الغوّاص الأمين</h2>'+
+    '<p>1. نمشي ولا نركض. 🚶</p><p>2. نتكلم بهدوء، ويتحدث المتحدث باسم الفرقة. 🤫</p>'+
+    '<p>3. لا نلمس شيئاً إلا بإذن. ✋</p><p>4. الحبل في اليد فقط. 🪢</p>'+
+    '<p>5. إن شعرت بالخوف أو الضيق أرفع يدي. 🙋</p>'+
+    '<div class="center"><button class="btn gold" id="go">انطلق إلى الركن الأول ←</button></div></section>');
+  qs('#go').onclick=stage1;
+}
+
+/* ---------- open a box & earn a key ---------- */
+function earnKey(k, shape, name, holeShape, next){
+  render(
+    '<section class="card center"><h2>افتح الصندوق!</h2>'+
+    '<div class="chest" id="box"><div class="glow"></div><div class="lid"></div><div class="base"><div class="hole">'+holeShape+'</div></div></div>'+
+    '<div id="kout"></div></section>');
+  setTimeout(function(){
+    qs('#box').classList.add('open');
+    state.keys[k]=true; updateKeys(); sfx.key();
+    qs('#kout').innerHTML='<div class="bigkey">🗝️'+shape+'</div><p><b>حصلت على '+name+'!</b></p>'+
+      '<button class="btn gold" id="nx">'+(next===stage4?'إلى بوابة الحرّاس ←':'إلى الركن التالي ←')+'</button>';
+    qs('#nx').onclick=next;
+  },700);
+}
+
+/* ---------- stage 1: letter ---------- */
+function stage1(){
+  var order=shuffle(HAZ), meanings=shuffle(HAZ), done=0, selected=null;
+  render(
+    '<section class="card"><span class="step">الركن 1 من 4</span><h2>📜 بريد النوخذة</h2>'+
+    '<p>اسحب كل رمز إلى معناه، أو اضغط الرمز ثم اضغط معناه.</p>'+
+    '<div class="letter"><div class="letter-h">رسالة النوخذة:</div><div class="syms">'+
+    order.map(function(h){return '<div class="sym" data-id="'+h.id+'" style="--c:'+h.c+'">'+h.e+'</div>';}).join('')+
+    '</div></div><div class="means">'+
+    meanings.map(function(h){return '<div class="mean" data-id="'+h.id+'" style="--c:'+h.c+'"><span class="txt">'+h.m+'</span></div>';}).join('')+
+    '</div><div id="phase2"></div></section>');
+
+  function tryMatch(sym, mean){
+    if(mean.classList.contains('done')) return;
+    if(sym.dataset.id===mean.dataset.id){
+      sym.classList.add('done'); sym.classList.remove('sel'); mean.classList.add('done');
+      var h=HAZ.filter(function(z){return z.id===sym.dataset.id;})[0];
+      mean.insertAdjacentHTML('afterbegin','<span class="dot"></span>');
+      mean.querySelector('.txt').insertAdjacentHTML('beforeend',' <small>(اللون: '+h.cn+')</small>');
+      sfx.ok(); selected=null; done++;
+      if(done===HAZ.length) setTimeout(function(){beads(order);},500);
+    } else { sfx.no(); shake(mean); toast('جرّب مرة أخرى يا غوّاص 🌊'); }
+  }
+  qsa('.mean').forEach(function(m){m.onclick=function(){ if(selected) tryMatch(selected,m); else toast('اختر رمزاً أولاً');};});
+  qsa('.sym').forEach(function(el){
+    el.addEventListener('pointerdown',function(e){
+      if(el.classList.contains('done')) return;
+      e.preventDefault();
+      var sx=e.clientX, sy=e.clientY, ghost=null, last=null;
+      try{el.setPointerCapture(e.pointerId);}catch(_){}
+      function move(ev){
+        if(!ghost && Math.hypot(ev.clientX-sx,ev.clientY-sy)>10){ghost=el.cloneNode(true); ghost.classList.add('ghost'); document.body.appendChild(ghost);}
+        if(ghost){
+          ghost.style.left=ev.clientX+'px'; ghost.style.top=ev.clientY+'px';
+          var t=document.elementFromPoint(ev.clientX,ev.clientY); var m=t&&t.closest?t.closest('.mean'):null;
+          if(last&&last!==m) last.classList.remove('hover'); if(m) m.classList.add('hover'); last=m;
+        }
+      }
+      function up(ev){
+        el.removeEventListener('pointermove',move); el.removeEventListener('pointerup',up); el.removeEventListener('pointercancel',up);
+        if(last) last.classList.remove('hover');
+        if(ghost){ ghost.remove(); var t=document.elementFromPoint(ev.clientX,ev.clientY); var m=t&&t.closest?t.closest('.mean'):null; if(m) tryMatch(el,m); }
+        else { qsa('.sym').forEach(function(s){s.classList.remove('sel');}); selected=el; el.classList.add('sel'); }
+      }
+      el.addEventListener('pointermove',move); el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up);
+    });
+  });
+}
+
+function beads(order){
+  var pos=0, p2=qs('#phase2');
+  p2.innerHTML='<div class="fb ok">أحسنت! فككت الشفرة. الآن رتّب الخرز على الخيط <b>بألوان الرموز وبترتيبها في الرسالة</b>.</div>'+
+    '<div class="string" id="str">'+order.map(function(){return '<div class="slot"></div>';}).join('')+'</div>'+
+    '<div class="beads">'+shuffle(HAZ).map(function(h){return '<button class="beadbtn bead" aria-label="خرزة '+h.cn+'" data-id="'+h.id+'" style="--c:'+h.c+'"></button>';}).join('')+'</div>';
+  p2.scrollIntoView({behavior:'smooth',block:'center'});
+  var str=qs('#str');
+  qsa('.beadbtn').forEach(function(b){
+    b.onclick=function(){
+      var slots=str.children;
+      if(b.dataset.id===order[pos].id){
+        slots[pos].outerHTML='<div class="bead" style="--c:'+order[pos].c+'"></div>'; pos++; sfx.ok();
+        if(pos===order.length) setTimeout(function(){earnKey('circle','●','مفتاح الدائرة','●',stage2);},700);
+      } else {
+        sfx.no(); shake(str); toast('انظر إلى ترتيب الرموز في الرسالة وجرّب مرة أخرى');
+      }
+    };
+  });
+}
+
+/* ---------- stage 2: shadows ---------- */
+function stage2(){
+  var queue=shuffle(ITEMS), correct=0, nums=[];
+  render(
+    '<section class="card"><span class="step">الركن 2 من 4</span><h2>🔦 غرفة الظلال</h2>'+
+    '<p>انظر إلى الظل جيداً: هل <b>ألمسه</b>، أم <b>لا ألمسه</b>، أم <b>أسأل كبيراً</b>؟</p>'+
+    '<div class="sheet"><div class="obj" id="obj"></div></div>'+
+    '<div class="choices">'+
+      '<button class="choice c-g" data-a="g"><span class="e">🟢</span>ألمس</button>'+
+      '<button class="choice c-r" data-a="r"><span class="e">🔴</span>لا ألمس</button>'+
+      '<button class="choice c-y" data-a="y"><span class="e">🟡</span>أسأل كبيراً</button>'+
+    '</div><div id="fb"></div><p class="center" style="margin-bottom:0">أرقامك:</p><div class="nums" id="nums"></div></section>');
+  var cur;
+  function show(){
+    cur=queue.shift(); var o=qs('#obj'); o.className='obj'; o.textContent=cur.e; void o.offsetWidth;
+    qs('#fb').innerHTML=''; qsa('.choice').forEach(function(b){b.disabled=false;});
+  }
+  qsa('.choice').forEach(function(b){
+    b.onclick=function(){
+      qsa('.choice').forEach(function(x){x.disabled=true;});
+      qs('#obj').classList.add('revealed');
+      var fb=qs('#fb');
+      if(b.dataset.a===cur.a){
+        var n=1+Math.floor(Math.random()*4); nums.push(n); correct++; sfx.ok();
+        qs('#nums').insertAdjacentHTML('beforeend','<div class="num">'+n+'</div>');
+        fb.innerHTML='<div class="fb ok">✔️ أحسنت! إنه '+cur.n+'. '+cur.x+' <br>ربحت الرقم <b>'+n+'</b>.</div>';
+      } else {
+        sfx.no(); queue.push(cur);
+        fb.innerHTML='<div class="fb no">جرّب مرة أخرى يا غوّاص 🌊 إنه '+cur.n+'، والجواب: '+ANS[cur.a]+'. '+cur.x+'</div>';
+      }
+      fb.insertAdjacentHTML('beforeend','<div class="center"><button class="btn" id="nx">'+(correct>=3?'إلى المظاريف ←':'الظل التالي ←')+'</button></div>');
+      qs('#nx').onclick=function(){ if(correct>=3) envelopes(nums); else show(); };
+    };
+  });
+  show();
+}
+
+function envelopes(nums){
+  var sum=nums.reduce(function(a,b){return a+b;},0);
+  var opts=shuffle([sum-2,sum-1,sum,sum+1].filter(function(v){return v>0;}).concat(sum+2).slice(0,4));
+  if(opts.indexOf(sum)<0) opts[0]=sum;
+  render(
+    '<section class="card center"><span class="step">الركن 2 من 4</span><h2>✉️ المظروف الصحيح</h2>'+
+    '<p>اجمع أرقامك، فالمجموع هو رقم المظروف الذي فيه المفتاح:</p>'+
+    '<div class="nums">'+nums.map(function(n){return '<div class="num">'+n+'</div>';}).join('<span style="font-size:34px;align-self:center">+</span>')+'</div>'+
+    '<div class="envs">'+opts.map(function(v){return '<button class="env" data-v="'+v+'"><span class="e">✉️</span>'+v+'</button>';}).join('')+'</div></section>');
+  qsa('.env').forEach(function(b){
+    b.onclick=function(){
+      if(+b.dataset.v===sum) earnKey('tri','▲','مفتاح المثلث','●',stage3);
+      else { sfx.no(); shake(b); toast('هذا المظروف فارغ، اجمع الأرقام مرة أخرى'); }
+    };
+  });
+}
+
+/* ---------- stage 3: rope ---------- */
+function stage3(){
+  var queue=shuffle(SIT), correct=0, pulls=0, cur;
+  render(
+    '<section class="card"><span class="step">الركن 3 من 4</span><h2>🪢 حبل السيّب</h2>'+
+    '<p>كان الغوّاص في القاع يرسل إشارة بشدّات الحبل، والسيّب على السفينة يفهمها. اقرأ الموقف ثم اسحب الحبل:</p>'+
+    '<div class="legend">'+[1,2,3].map(function(n){return '<div class="leg"><b>'+'〰'.repeat(n)+'</b>'+n+' '+(n===1?'شدّة':'شدّات').replace('1 شدّات','شدّة')+': '+SIG[n]+'</div>';}).join('')+'</div>'+
+    '<div class="sit" id="sit"></div>'+
+    '<div class="ropebox"><div class="rope" id="rope"></div><div class="pulls" id="pulls">○○○</div></div>'+
+    '<div class="center"><button class="btn gold" id="pull">اسحب الحبل 🪢</button><button class="btn" id="send">أرسل الإشارة 📡</button><button class="btn light" id="reset">من جديد</button></div>'+
+    '<div id="fb"></div><div class="knots" id="knots">🪢🪢🪢</div></section>');
+  qsa('.leg')[0].innerHTML='<b>〰</b>شدّة واحدة: '+SIG[1];
+  qsa('.leg')[1].innerHTML='<b>〰〰</b>شدّتان: '+SIG[2];
+  qsa('.leg')[2].innerHTML='<b>〰〰〰</b>ثلاث شدّات: '+SIG[3];
+  function drawPulls(){qs('#pulls').textContent='●'.repeat(pulls)+'○'.repeat(3-pulls);}
+  function show(){
+    cur=queue.shift(); pulls=0; drawPulls(); qs('#fb').innerHTML='';
+    qs('#sit').innerHTML='<span class="e">'+cur.e+'</span><p style="margin:0"><b>'+cur.t+'</b></p>';
+    ['pull','send','reset'].forEach(function(id){qs('#'+id).disabled=false;});
+  }
+  qs('#pull').onclick=function(){
+    if(pulls>=3){toast('ثلاث شدّات هي الحد الأعلى'); return;}
+    pulls++; drawPulls(); sfx.tug(); var r=qs('#rope'); r.classList.add('tug'); setTimeout(function(){r.classList.remove('tug');},130);
+  };
+  qs('#reset').onclick=function(){pulls=0; drawPulls();};
+  qs('#send').onclick=function(){
+    if(!pulls){toast('اسحب الحبل أولاً'); return;}
+    var fb=qs('#fb');
+    if(pulls===cur.a){
+      correct++; sfx.ok();
+      ['pull','send','reset'].forEach(function(id){qs('#'+id).disabled=true;});
+      qs('#knots').textContent='✅'.repeat(correct)+'🪢'.repeat(Math.max(0,3-correct));
+      fb.innerHTML='<div class="fb ok">✔️ أحسنت! '+pulls+' = «'+SIG[pulls]+'». <br>التصرف الآمن: '+cur.x+'</div>'+
+        '<div class="center"><button class="btn" id="nx">'+(correct>=3?'فكّ العقدة ←':'الموقف التالي ←')+'</button></div>';
+      qs('#nx').onclick=function(){ if(correct>=3) earnKey('star','★','مفتاح النجمة','▲',stage4); else show(); };
+    } else {
+      sfx.no(); shake(qs('#sit')); pulls=0; drawPulls();
+      fb.innerHTML='<div class="fb no">جرّب مرة أخرى يا غوّاص 🌊 فكّر: هل أنت بخير؟ أم تريد الابتعاد؟ أم هناك خطر؟</div>';
+    }
+  };
+  show();
+}
+
+/* ---------- stage 4: guardians' gate ---------- */
+function stage4(){
+  var others=TEAMS.filter(function(t){return t!==state.team;});
+  render(
+    '<section class="card center"><span class="step">الركن 4 من 4</span><h2>🚪 بوابة الحرّاس</h2>'+
+    '<p>صندوق الكنز له <b>أربع فتحات نجمية</b>، ولا يُفتح إلا بنجوم الفرق الأربع معاً!</p>'+
+    '<div class="chest" id="chest"><div class="glow"></div><div class="lid"></div><div class="base">'+
+    [0,1,2,3].map(function(i){return '<div class="hole" id="h'+i+'">★</div>';}).join('')+'</div></div>'+
+    '<div id="msg"><button class="btn gold" id="put">ضع نجمتك ★</button></div><div id="pearls"></div></section>');
+  qs('#put').onclick=function(){
+    var h=qs('#h0'); h.style.setProperty('--c',state.team.c==='#FFFFFF'?'#ffe9a8':state.team.c); h.classList.add('filled'); sfx.ok();
+    qs('#msg').innerHTML='<p>وصلت الفرق الأخرى… 🤝</p>';
+    others.forEach(function(t,i){
+      setTimeout(function(){
+        var hh=qs('#h'+(i+1)); hh.style.setProperty('--c',t.c==='#FFFFFF'?'#ffe9a8':t.c); hh.classList.add('filled'); sfx.ok();
+        qs('#msg').innerHTML='<p>وضعت فرقة <b>'+t.n+'</b> نجمتها ★</p>';
+        if(i===others.length-1) setTimeout(openTreasure,900);
+      },(i+1)*900);
+    });
+  };
+}
+
+function openTreasure(){
+  qs('#chest').classList.add('open'); sfx.key();
+  qs('#msg').innerHTML='<p><b>فُتح الكنز معاً! 🎉</b> خرجت منه خمس دانات. اضغط كل دانة لتقرأ قاعدتها.</p>';
+  var read={};
+  qs('#pearls').innerHTML='<div class="pearls">'+RULES.map(function(r,i){return '<button class="pbtn" data-i="'+i+'" style="animation-delay:'+(i*.15)+'s">'+(i+1)+'</button>';}).join('')+'</div><div id="rule"></div><div id="cta"></div>';
+  qsa('.pbtn').forEach(function(b){
+    b.onclick=function(){
+      var r=RULES[+b.dataset.i]; read[b.dataset.i]=1; b.classList.add('read'); sfx.ok();
+      qs('#rule').innerHTML='<div class="rule"><h3>🦪 '+r.t+'</h3><p style="margin:.3em 0 0">'+r.x+'</p></div>';
+      if(Object.keys(read).length===RULES.length && !qs('#sign')){
+        qs('#cta').innerHTML='<button class="btn gold" id="sign">وقّع ميثاق مفتاح الأمان ✋</button>';
+        qs('#sign').onclick=charter;
+      }
+    };
+  });
+}
+
+function charter(){
+  render(
+    '<section class="card center"><h2>✋ ميثاق مفتاح الأمان</h2>'+
+    '<p>اكتب اسمك لتضع بصمتك على الميثاق. (يبقى اسمك على هذه الشاشة فقط، ولا يُحفظ ولا يُرسل.)</p>'+
+    '<input class="name" id="nm" maxlength="24" placeholder="اسمك هنا" autocomplete="off"><br>'+
+    '<button class="btn gold" id="ok">أضع بصمتي 🖐️</button></section>');
+  var nm=qs('#nm'); nm.focus();
+  function sign(){
+    var v=nm.value.trim(); if(!v){toast('اكتب اسمك أولاً'); shake(nm); return;}
+    certificate(v);
+  }
+  qs('#ok').onclick=sign; nm.onkeydown=function(e){if(e.key==='Enter') sign();};
+}
+
+function certificate(name){
+  render(
+    '<section class="cert"><div class="hero">🖐️🗝️🦪</div><h1>ميثاق مفتاح الأمان</h1>'+
+    '<p>أنا <b id="who"></b> من فرقة <b>'+state.team.n+'</b>، غوّاص أمين، وألتزم بالدانات الخمس:</p>'+
+    '<ol>'+RULES.map(function(r){return '<li>'+r.t+'</li>';}).join('')+'</ol>'+
+    '<div class="phones"><div class="phone"><b>999</b> الطوارئ</div><div class="phone"><b>998</b> خط نجدة الطفل</div></div>'+
+    '<button class="btn gold" id="again" style="margin-top:18px">رحلة جديدة 🚢</button></section>');
+  qs('#who').textContent=name;
+  sfx.key();
+  qs('#again').onclick=intro;
+}
+
+intro();
+})();
+</script>
+</body>
+</html>
